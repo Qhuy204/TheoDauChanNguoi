@@ -48,3 +48,6 @@ artifacts/
 *.tar.gz
 *.log
 !.env.example
+
+.vercel
+.env*
