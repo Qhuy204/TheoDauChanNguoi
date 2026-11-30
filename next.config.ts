@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
+  outputFileTracingIncludes: {
+    '/': ['./app/home.html'],
+  },
 };
 
 export default nextConfig;

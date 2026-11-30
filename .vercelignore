@@ -1,0 +1,14 @@
+.git
+.openai
+.dev.vars*
+.env*
+!.env.example
+.vinext
+.wrangler
+.sites-runtime
+.next
+dist
+artifacts
+node_modules
+*.tar.gz
+*.log

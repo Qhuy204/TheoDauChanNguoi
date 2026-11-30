@@ -15,7 +15,7 @@ export async function prepareImage(file:File):Promise<Blob>{
   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
   canvas.getContext('2d')!.drawImage(bitmap,0,0,canvas.width,canvas.height);
   const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(v=>v?resolve(v):reject(new Error('Chưa xử lý được ảnh.')),'image/webp',.86));
-  const result=blob.size<file.size?blob:file;if(result.size>5242880)throw new Error('Ảnh sau xử lý cần nhỏ hơn 5 MB.');return result;
+  const result=blob.size<file.size?blob:file;if(result.size>4194304)throw new Error('Ảnh sau xử lý cần nhỏ hơn 4 MB.');return result;
  }finally{bitmap.close();}
 }
 export async function uploadImage(file:File,scope:'post'|'site'='post'){
