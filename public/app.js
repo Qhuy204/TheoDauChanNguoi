@@ -125,7 +125,7 @@ function renderLibrary() {
 function renderMediaCard(item) {
   const image = data.images[item.image] || Object.values(data.images)[0];
   const caption = image.kind === 'illustration' ? 'Tranh minh họa' : item.type === 'image' ? image.caption : '';
-  return `<article class="media-card"><button data-open="${escape(item.type)}:${escape(item.id)}" aria-label="${item.type === 'video' ? 'Xem phim' : item.type === 'story' ? 'Đọc câu chuyện' : item.type === 'book' ? 'Xem tài liệu' : 'Xem ảnh'}: ${escape(item.title)}"><span class="media-thumbnail${item.image === 'portrait' ? ' portrait-bg' : ''}">${imageMarkup(image)}${item.type === 'video' ? `<span class="play-button">${icon('play')}</span>` : ''}</span>${caption ? `<small>${escape(caption)}</small>` : ''}<h3>${escape(item.title)}</h3><span class="media-type">${icon(typeIcons[item.type])}${typeNames[item.type]}</span></button></article>`;
+  return `<article class="media-card"><button type="button" data-open="${escape(item.type)}:${escape(item.id)}" aria-label="${item.type === 'video' ? 'Xem phim' : item.type === 'story' ? 'Đọc câu chuyện' : item.type === 'book' ? 'Xem tài liệu' : 'Xem ảnh'}: ${escape(item.title)}"><span class="media-thumbnail${item.image === 'portrait' ? ' portrait-bg' : ''}">${imageMarkup(image)}${item.type === 'video' ? `<span class="play-button">${icon('play')}</span>` : ''}</span><span class="media-card-copy">${caption ? `<small>${escape(caption)}</small>` : ''}<span class="media-card-title">${escape(item.title)}</span><span class="media-type">${icon(typeIcons[item.type])}${typeNames[item.type]}</span></span></button></article>`;
 }
 
 function openMedia(type, id, opener) {

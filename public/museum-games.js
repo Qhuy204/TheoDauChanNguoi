@@ -111,7 +111,7 @@ export function mountGames(data) {
         <button type="submit" class="button button-primary">Ghép mốc</button></form>`;
     } else {
       const region = mapHasPlace('local',item[1]) ? 'local' : 'world';
-      markup = `<h3 tabindex="-1">${esc(item[0])}</h3>${journeyMap(region,{quiz:true})}`;
+      markup = `<h3 tabindex="-1">${esc(item[0])}</h3>${journeyMap(region)}`;
     }
     panel.innerHTML = title + markup + '<p class="game-feedback" id="game-feedback" role="status"></p>';
   }

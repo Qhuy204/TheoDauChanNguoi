@@ -1,5 +1,5 @@
-import {milestones, places, rooms, storyTopics, curatedStories} from './museum-data.js';
-import {journeyMap,mapHasPlace} from './journey-map.js';
+import {milestones, rooms, storyTopics, curatedStories} from './museum-data.js';
+import {mountHistoricalMap} from './historical-map.js';
 
 export function mountExhibits(data, {escape, asset, external, imageMarkup, renderMediaCard, onRoom}) {
   const byId = id => document.getElementById(id);
@@ -13,11 +13,11 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
   function exhibit(item, image, isPlace = false) {
     const key = images[item.image] ? item.image : Object.keys(images)[0];
     const chapter = !isPlace && data.stages.find(stage => stage.id === item.stage);
-    const figure = `<figure><button type="button" class="image-open" data-open="image:${escape(key)}"
+    const figure = image ? `<figure><button type="button" class="image-open" data-open="image:${escape(key)}"
       aria-label="Phóng to ${escape(image.title)}">${imageMarkup(image)}</button>
-      <figcaption>${escape(image.caption)} ${image.url ? external(image.url,'Nguồn ảnh ↗') : ''}</figcaption></figure>`;
+      <figcaption>${escape(image.caption)} ${image.url ? external(image.url,'Nguồn ảnh ↗') : ''}</figcaption></figure>` : '';
     const copy = `<div class="museum-exhibit-copy"><p class="exhibit-date">${escape(item.date)}${isPlace ? ' · ' + escape(item.region) : ''}</p>
-      <h3>${escape(item.name || item.title)}</h3><p>${escape(item.text)}</p>${question(item)}
+      <h3>${escape(item.name || item.title)}</h3><p>${escape(item.text)}</p>${item.question ? question(item) : ''}
       <div class="exhibit-links">${external(item.source,'Đọc tư liệu gốc ↗')}
       ${chapter ? `<a class="stage-link museum-read-more" href="#${escape(chapter.id)}">Đọc về giai đoạn này →</a>` : ''}</div></div>`;
     return isPlace ? copy + figure : figure + copy;
@@ -37,39 +37,10 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
   });
   showMilestone(0);
 
-  const map = byId('journey-map');
-  const placeControls = byId('place-controls');
-  let selectedPlace = 0;
-  let region = 'local';
-  function showMap() {
-    map.innerHTML = `<div class="atlas-toolbar"><span>Điểm dừng ${selectedPlace+1}/${places.length}</span>
-      <div class="map-switch" role="group" aria-label="Vùng bản đồ">
-      <button type="button" data-region="local" aria-pressed="${region==='local'}">Việt Nam</button>
-      <button type="button" data-region="world" aria-pressed="${region==='world'}">Âu – Á</button></div></div>
-      ${journeyMap(region,{selected:selectedPlace})}`;
-  }
-  placeControls.innerHTML = places.map((place,index) =>
-    `<button type="button" data-place="${index}" aria-pressed="${index === selectedPlace}"><span aria-hidden="true">${index + 1}</span>${escape(place.name)}</button>`).join('');
-  function selectPlace(index, fromMap = false) {
-    selectedPlace = index;
-    if (!mapHasPlace(region,index)) region = region === 'world' ? 'local' : 'world';
-    showMap();
-    placeControls.querySelectorAll('button').forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
-    const item = places[index];
-    byId('place-detail').innerHTML = exhibit(item, imageFor(item.image), true);
-    if (fromMap) map.querySelector(`[data-place="${index}"]`)?.focus({preventScroll:true});
-  }
-  byId('ban-do').addEventListener('click', event => {
-    const marker = event.target.closest('[data-place]');
-    const regionButton = event.target.closest('[data-region]');
-    if (marker) selectPlace(Number(marker.dataset.place), map.contains(marker));
-    if (regionButton) {
-      region = regionButton.dataset.region;
-      selectPlace(mapHasPlace(region,selectedPlace) ? selectedPlace : region === 'local' ? 0 : 3);
-      map.querySelector(`[data-region="${region}"]`).focus({preventScroll:true});
-    }
+  const placeDetail = byId('place-detail');
+  mountHistoricalMap(byId('journey-map'),byId('place-controls'),item=>{
+    placeDetail.innerHTML = exhibit(item,item.image ? imageFor(item.image) : null,true);
   });
-  selectPlace(selectedPlace);
 
   const roomControls = byId('museum-rooms');
   roomControls.innerHTML = `<button type="button" class="museum-room-all" data-room="-1" aria-pressed="true">Tất cả các phòng</button>` +

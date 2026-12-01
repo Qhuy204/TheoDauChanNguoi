@@ -14,7 +14,11 @@
   <link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="header.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/leaflet/MarkerCluster.css">
   <link rel="stylesheet" href="museum.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="vendor/leaflet/leaflet.markercluster.js" defer></script>
   <script src="app.js" type="module"></script>
 </head>
 <body class="museum-home">
@@ -93,9 +97,13 @@
         <div class="museum-map-layout">
           <div class="atlas-panel">
             <div id="journey-map"></div>
-            <div class="atlas-legend"><span>Các điểm dừng tiêu biểu</span><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
+            <div class="atlas-legend">
+              <p id="map-help">Kéo bản đồ để di chuyển. Dùng +/− hoặc hai ngón tay để thu phóng.</p>
+              <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a>
+              <p id="map-route-key" hidden>Nét đứt phác họa hải trình từ Sài Gòn đến Marseille qua các cảng được ghi nhận.</p>
+            </div>
           </div>
-          <div id="place-detail" aria-live="polite"></div>
+          <div id="place-detail" aria-live="polite" tabindex="-1"></div>
           <div id="place-controls" class="atlas-index" role="group" aria-label="Chọn địa danh"></div>
         </div>
       </div>
