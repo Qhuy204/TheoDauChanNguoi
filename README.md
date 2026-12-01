@@ -1,5 +1,11 @@
 # Sáng mãi tên Người
 
+## Cập nhật bảo tàng số
+
+- Chạy `node --env-file=.env.local scripts/install-museum.mjs` trước khi triển khai bản bảo tàng. Lệnh cài các bảng mới, thêm tư liệu và đổi phần giới thiệu trong hai bản nội dung một lần. Các bài viết đã có tiếp tục dùng CMS.
+- Giáo viên/quản trị viên vào **Quản lý → Bảo tàng số và duyệt bài** để duyệt bài của học sinh, đăng việc tốt của trường và xem lượt mở trang chủ. Học sinh dùng bút danh. Kết quả trò chơi và tên trên phiếu in nằm trong trình duyệt.
+- Để sao lưu CMS (bao gồm ảnh, bài chờ duyệt và thống kê), cài PostgreSQL client có `pg_dump` và `pg_restore` phiên bản phù hợp với máy chủ. Chạy `node --env-file=.env.local scripts/backup-museum.mjs <đường-dẫn-riêng-ngoài-repo>.dump`. Đặt bản sao ở nơi chỉ người quản trị có quyền truy cập. Kiểm tra bản sao bằng `pg_restore --list <tệp.dump>` và phục hồi thử vào database riêng trước khi dùng để phục hồi production.
+
 Website hành trình của Chủ tịch Hồ Chí Minh và bài viết của Trường Tiểu học Gia Lâm.
 
 - Trang hành trình: /, đọc nội dung đã xuất bản từ Neon. public/data/content.json chỉ là bản khởi tạo, không phải dữ liệu cố định khi chạy.

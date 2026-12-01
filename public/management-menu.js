@@ -1,5 +1,6 @@
 export const managementLinks=[
  {label:'Bài viết',href:'/quan-ly'},
+ {label:'Bảo tàng số và duyệt bài',href:'/quan-ly-bao-tang'},
  {label:'Giới thiệu website',href:'/noi-dung?muc=site'},
  {label:'Hành trình',href:'/noi-dung?muc=stages'},
  {label:'Kho ảnh',href:'/noi-dung?muc=images'},

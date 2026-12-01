@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#A5232B">
-  <meta name="description" content="Cùng tìm hiểu cuộc đời Bác Hồ qua 7 chặng đường lịch sử, hình ảnh, câu chuyện và thước phim. Chi bộ 2 – Đảng bộ Trường Tiểu học Gia Lâm.">
+  <meta name="theme-color" content="#7D2426">
+  <meta name="description" content="Bảo tàng số về Bác Hồ của Trường Tiểu học Gia Lâm. Khám phá các dấu mốc, bản đồ, tư liệu và trò chơi lịch sử.">
   <meta property="og:title" content="Sáng mãi tên Người – Học tập và làm theo Bác">
   <meta property="og:description" content="Một cuộc đời vì nước, vì dân. Cùng khám phá hành trình của Bác và những việc nhỏ có ích mỗi ngày.">
   <meta property="og:type" content="website">
@@ -14,9 +14,10 @@
   <link rel="preload" href="assets/hero.webp" as="image" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="header.css">
+  <link rel="stylesheet" href="museum.css">
   <script src="app.js" type="module"></script>
 </head>
-<body>
+<body class="museum-home">
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
     <symbol id="i-book" viewBox="0 0 32 32"><path d="M16 8C12 5 7 4 2 5v21c5-1 10 0 14 3 4-3 9-4 14-3V5c-5-1-10 0-14 3Zm0 0v21M6 10c3 0 5 1 7 2M6 15c3 0 5 1 7 2M19 12c2-1 4-2 7-2M19 17c2-1 4-2 7-2"/></symbol>
@@ -30,36 +31,42 @@
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   </svg>
   <a href="#main" class="skip-link">Chuyển đến nội dung</a>
-  <header class="site-header school-header" data-auth-state="anonymous">
+  <header class="site-header school-header museum-header" data-auth-state="anonymous">
     <div class="header-inner school-header-inner">
       <a class="brand school-brand" href="#gioi-thieu" aria-label="Chi bộ 2 – Đảng bộ Trường Tiểu học Gia Lâm – về đầu trang">
         <img class="brand-mark" src="assets/gia-lam-logo.png" alt="Logo Trường Tiểu học Gia Lâm" width="76" height="76">
         <span class="brand-copy"><span class="brand-unit school-brand-copy" data-site-unit>Chi bộ 2 – Đảng bộ Trường Tiểu học Gia Lâm</span></span>
       </a>
       <div class="school-header-actions">
-      <nav id="main-nav" class="main-nav school-nav" aria-label="Điều hướng chính">
-        <a href="#gioi-thieu" class="is-active" aria-current="location">Giới thiệu</a>
-        <a href="#hanh-trinh">Hành trình</a>
-        <a href="#tu-lieu">Tư liệu</a>
-        <a href="#lam-theo-bac">Làm theo Bác</a>
-        <a href="/bai-viet">Bài viết</a>
-      </nav>
+
       <div class="school-account-slot"><!--auth-control:start--><a class="school-login" data-auth-link href="/dang-nhap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v16h-6M4 12h11m-4-4 4 4-4 4"/></svg><span data-auth-label>Đăng nhập</span></a><!--auth-control:end--></div>
       <button class="menu-toggle school-menu" aria-expanded="false" aria-controls="main-nav" aria-label="Mở menu điều hướng"><span></span><span></span><span></span></button>
       </div>
     </div>
+
+    <div class="museum-nav-bar"><nav id="main-nav" class="main-nav school-nav" aria-label="Điều hướng chính">
+      <a href="#gioi-thieu">Trang chủ</a>
+      <a href="#dau-an">Dấu ấn cuộc đời Bác</a>
+      <a href="#ban-do">Theo dấu chân Người</a>
+      <a href="#tu-lieu">Không gian tư liệu</a>
+      <a href="#cau-chuyen">Những câu chuyện về Bác</a>
+      <a href="#lam-theo-bac">Thiếu nhi Gia Lâm làm theo lời Bác</a>
+      <a href="#tim-hieu">Em tìm hiểu về Bác</a>
+      <a href="#chia-se">Góc chia sẻ</a>
+    </nav></div>
     <div class="reading-progress" aria-hidden="true"><span></span></div>
   </header>
   <main id="main">
     <button id="refresh-site-content" class="refresh-site-content" type="button" hidden>Nội dung vừa được cập nhật · Tải lại</button>
     <section id="gioi-thieu" class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow">Một cuộc đời vì nước, vì dân</p>
+        <p class="eyebrow">Bảo tàng số về Bác Hồ</p>
         <h1 id="hero-title">Sáng mãi<br>tên Người</h1>
-        <p class="hero-subtitle" data-site-subtitle>Học tập và làm theo Bác</p>
-        <p class="hero-description" id="hero-intro">Bác đã sống, học tập và hoạt động ở những đâu? Mời các em tìm hiểu qua các mốc thời gian, ảnh và chuyện kể dưới đây.</p>
-        <div class="hero-actions"><a class="button button-primary" href="#hanh-trinh">Khám phá hành trình <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button button-outline" href="#tu-lieu">Xem tư liệu</a></div>
-        <p class="hero-dates">1890 – 1969 <span>·</span> 7 chặng đường lịch sử</p>
+        <p class="hero-subtitle" data-site-subtitle>Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh</p>
+        <p class="hero-description">Cùng thầy trò Trường Tiểu học Gia Lâm tìm hiểu cuộc đời Bác, khám phá các tư liệu lịch sử và học theo Bác từ những việc nhỏ mỗi ngày.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#dau-an">Khám phá dấu mốc <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="button button-outline" href="#ban-do">Xem bản đồ</a></div>
+        <details class="museum-about"><summary>Giới thiệu bảo tàng số</summary><p id="hero-intro">Website lưu giữ và giới thiệu những tư liệu, câu chuyện và dấu mốc lịch sử về Bác.</p></details>
+        <p class="hero-dates" hidden>1890 – 1969 <span>·</span> 7 chặng đường lịch sử</p>
       </div>
       <figure class="hero-art">
         <div class="hero-years"><strong>1890 – 1969</strong><span>Chủ tịch Hồ Chí Minh</span></div>
@@ -67,10 +74,83 @@
         <figcaption>Tranh minh họa</figcaption>
       </figure>
     </section>
-    <section class="journey-overview wrap" aria-labelledby="journey-overview-title">
-      <div class="overview-heading"><div><p class="eyebrow">Hành trình của Bác</p><h2 id="journey-overview-title">Theo dấu chân Người</h2></div><p>Chọn một giai đoạn<br>để bắt đầu tìm hiểu.</p></div>
-      <div id="overview-timeline" class="overview-timeline"><p>Đang mở hành trình…</p></div>
-      <a class="scroll-hint" href="#hanh-trinh">Xem từ thời niên thiếu <span aria-hidden="true">↓</span></a>
+    <section id="dau-an" class="journey-overview wrap museum-section" aria-labelledby="journey-overview-title">
+      <div class="museum-heading"><h2 id="journey-overview-title">Dấu ấn cuộc đời Bác</h2><p>Chọn một năm để tìm hiểu sự kiện, xem tư liệu và trả lời câu hỏi.</p></div>
+      <div id="overview-timeline" class="overview-timeline"></div>
+      <div id="milestone-controls" class="milestone-controls" role="group" aria-label="Bảy dấu mốc lịch sử"></div>
+      <div id="milestone-detail" class="museum-exhibit" aria-live="polite"></div>
+      <details class="museum-about biography-detail"><summary>Đọc tiểu sử theo từng giai đoạn</summary>
+    <section id="hanh-trinh" class="journey wrap" aria-label="Bảy chặng đường lịch sử">
+      <div class="mobile-stage-picker"><label for="stage-select" class="visually-hidden">Chọn giai đoạn lịch sử</label><select id="stage-select" aria-label="Chọn giai đoạn lịch sử"></select><button id="previous-stage" class="stage-step previous" aria-label="Giai đoạn trước"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button id="next-stage" class="stage-step" aria-label="Giai đoạn tiếp theo"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+      <aside class="stage-sidebar"><p class="sidebar-label">7 chặng đường lịch sử</p><nav id="stage-navigation" aria-label="Chọn giai đoạn lịch sử"></nav><a class="sidebar-library" href="#tu-lieu"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Khám phá kho tư liệu <span aria-hidden="true">→</span></a></aside>
+      <div id="chapters" class="chapters" aria-busy="true"></div>
+    </section>
+      </details>
+    </section>
+    <section id="ban-do" class="museum-map-section museum-section">
+      <div class="wrap">
+        <div class="museum-heading"><h2>Theo dấu chân Người</h2><p>Chọn một địa danh trên bản đồ để đọc câu chuyện gắn với nơi ấy.</p></div>
+        <div class="museum-map-layout">
+          <div><div id="journey-map"></div><p class="museum-note">Bản đồ các điểm tiêu biểu. Đường nối thể hiện thứ tự khám phá. <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Nền bản đồ Natural Earth</a>.</p></div>
+          <div id="place-detail" aria-live="polite"></div>
+        </div>
+        <div id="place-controls" class="museum-choices" role="group" aria-label="Địa danh"></div>
+      </div>
+    </section>
+    <section id="tu-lieu" class="library-section museum-section" aria-labelledby="library-title">
+      <div class="wrap">
+        <div class="section-heading"><div><h2 id="library-title">Không gian tư liệu</h2><p>Chọn phòng trưng bày hoặc tìm theo tên tư liệu, địa danh và năm.</p></div><img class="section-lotus" src="assets/lotus-gold.png" alt="" aria-hidden="true" width="110" height="92" loading="lazy"></div>
+        <section id="resource-links-section" class="resource-links-section" aria-labelledby="resource-links-title"><div class="resource-links-heading"><h3 id="resource-links-title">Các trang tư liệu</h3><p>Đọc thêm tại các cổng thông tin và bảo tàng.</p></div><div id="resource-links" class="resource-links"></div></section>
+        <div id="museum-rooms" class="museum-rooms" role="group" aria-label="Phòng trưng bày"></div>
+        <div class="museum-search"><label for="museum-search">Tìm tư liệu</label><input id="museum-search" type="search" maxlength="120" placeholder="Ví dụ: Ba Đình, 1945, thiếu nhi"></div>
+        <div class="library-controls"><div class="filter-buttons" role="group" aria-label="Loại tư liệu"><button data-filter="all" class="is-active" aria-pressed="true">Tất cả</button><button data-filter="image" aria-pressed="false">Hình ảnh</button><button data-filter="story" aria-pressed="false">Câu chuyện</button><button data-filter="video" aria-pressed="false">Thước phim</button><button data-filter="book" aria-pressed="false">Sách, tài liệu</button></div><div class="stage-filter-label"><span class="visually-hidden" id="library-stage-label">Lọc tư liệu theo giai đoạn</span><select id="library-stage" aria-label="Lọc tư liệu theo giai đoạn"><option value="all">Tất cả giai đoạn</option></select></div></div>
+        <div id="featured-film"></div>
+        <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
+        <div id="media-grid" class="media-grid" aria-label="Danh sách tư liệu"></div>
+        <div id="empty-results" class="empty-state" hidden><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><h3>Chưa có tư liệu phù hợp</h3><p>Em thử từ khóa khác hoặc bỏ bớt bộ lọc nhé.</p><button id="reset-filters" class="button button-outline">Xem tất cả tư liệu</button></div>
+        <div class="library-more"><button id="load-more" class="text-link">Xem thêm tư liệu <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+      </div>
+    </section>
+    <section id="cau-chuyen" class="wrap museum-section">
+      <div class="museum-heading"><h2>Những câu chuyện về Bác</h2><p>Đọc một câu chuyện và chọn một việc em có thể làm hôm nay.</p></div>
+      <div id="story-topics" class="museum-choices" role="group" aria-label="Chủ đề câu chuyện"></div>
+      <div id="museum-stories" class="media-grid"></div>
+    </section>
+    <section id="lam-theo-bac" class="activities-section wrap museum-section" aria-labelledby="activities-title">
+      <div class="activities-heading"><div class="lotus-divider" aria-hidden="true"><span></span><img src="assets/lotus-gold.png" alt="" width="63" height="51" loading="lazy"><span></span></div><p class="eyebrow">Việc làm của học sinh</p><h2 id="activities-title">Thiếu nhi Gia Lâm làm theo lời Bác</h2><p>Ở lớp, ở nhà, các em có thể bắt đầu bằng những việc dưới đây.</p></div>
+      <figure class="activity-album"><img id="activity-image" src="assets/activities.webp" width="1774" height="887" alt="Tranh minh họa học sinh cùng đọc sách, thu gom giấy tái chế và chăm sóc cây xanh" loading="lazy"><figcaption>Đọc sách cùng bạn · Thu gom giấy tái chế · Chăm sóc cây<br><span>Hình minh họa các hoạt động học sinh.</span></figcaption></figure>
+      <div id="activity-actions" class="activity-actions"></div>
+      <p class="visually-hidden" id="activity-school-name">Trường Tiểu học Gia Lâm</p>
+      <h3 class="community-heading">Việc tốt ở trường em</h3>
+      <div id="school-categories" class="museum-choices" role="group" aria-label="Chuyên mục việc tốt"></div>
+      <div id="school-items" class="community-grid" aria-live="polite"><p>Đang tải việc tốt…</p></div>
+    </section>
+    <section id="tim-hieu" class="museum-map-section museum-section">
+      <div class="wrap">
+        <div class="museum-heading"><h2>Em tìm hiểu về Bác</h2><p>Chọn trò chơi và độ khó. Hoàn thành cả năm trò ở một cấp độ để in phiếu ghi nhận.</p></div>
+        <div id="museum-games"></div>
+      </div>
+    </section>
+    <section id="chia-se" class="wrap museum-section">
+      <div class="museum-heading"><h2>Góc chia sẻ</h2><p>Đọc bài của các bạn hoặc gửi một bài cảm nhận, tranh vẽ hay việc tốt em đã làm.</p></div>
+      <div id="share-categories" class="museum-choices" role="group" aria-label="Loại bài chia sẻ"></div>
+      <div id="share-items" class="community-grid" aria-live="polite"><p>Đang tải bài chia sẻ…</p></div>
+      <details id="share-box" class="share-box">
+        <summary>Gửi bài của em</summary>
+        <form id="share-form" class="museum-form">
+          <p>Thầy cô sẽ đọc bài trước khi đăng. Em dùng bút danh và tránh ghi họ tên thật, địa chỉ hoặc số điện thoại.</p>
+          <label>Loại bài<select name="category" required></select></label>
+          <label>Bút danh <input name="displayName" maxlength="40" placeholder="Ví dụ: Sen nhỏ" required></label>
+          <label>Tiêu đề <input name="title" maxlength="100" required></label>
+          <label class="full-field">Nội dung <textarea name="body" rows="5" minlength="10" maxlength="2000" required></textarea></label>
+          <label>Ảnh đính kèm <input type="file" name="image" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG hoặc WebP, tối đa 2 MB.</small></label>
+          <label>Liên kết video (nếu có)<input type="url" name="videoUrl" maxlength="300" placeholder="Liên kết YouTube"></label>
+          <label class="museum-trap" aria-hidden="true">Địa chỉ website <input name="website" tabindex="-1" autocomplete="off"></label>
+          <label class="consent full-field"><input type="checkbox" name="consent" required> Em đã hỏi ý kiến thầy cô hoặc người thân trước khi gửi ảnh, video hay bài viết để đăng công khai.</label>
+          <button class="button button-primary" type="submit">Gửi thầy cô duyệt</button>
+          <p id="share-status" class="full-field" role="status"></p>
+        </form>
+      </details>
     </section>
     <section id="bai-viet-moi" class="home-posts-section" aria-labelledby="home-posts-title">
       <div class="wrap">
@@ -79,29 +159,6 @@
         <p id="home-posts-status" class="home-posts-status" role="status">Đang tải bài viết…</p>
         <button id="home-posts-retry" class="text-link" type="button" hidden>Thử tải lại bài viết</button>
       </div>
-    </section>
-    <section id="hanh-trinh" class="journey wrap" aria-label="Bảy chặng đường lịch sử">
-      <div class="mobile-stage-picker"><label for="stage-select" class="visually-hidden">Chọn giai đoạn lịch sử</label><select id="stage-select" aria-label="Chọn giai đoạn lịch sử"></select><button id="previous-stage" class="stage-step previous" aria-label="Giai đoạn trước"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button id="next-stage" class="stage-step" aria-label="Giai đoạn tiếp theo"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-      <aside class="stage-sidebar"><p class="sidebar-label">7 chặng đường lịch sử</p><nav id="stage-navigation" aria-label="Chọn giai đoạn lịch sử"></nav><a class="sidebar-library" href="#tu-lieu"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Khám phá kho tư liệu <span aria-hidden="true">→</span></a></aside>
-      <div id="chapters" class="chapters" aria-busy="true"></div>
-    </section>
-    <section id="tu-lieu" class="library-section" aria-labelledby="library-title">
-      <div class="wrap">
-        <div class="section-heading"><div><p class="eyebrow">Kho tư liệu</p><h2 id="library-title">Tư liệu về Bác</h2><p>Xem ảnh, đọc chuyện kể hoặc chọn một bộ phim.</p></div><img class="section-lotus" src="assets/lotus-gold.png" alt="" aria-hidden="true" width="110" height="92" loading="lazy"></div>
-        <section id="resource-links-section" class="resource-links-section" aria-labelledby="resource-links-title"><div class="resource-links-heading"><h3 id="resource-links-title">Các trang tư liệu</h3><p>Đọc thêm tại các cổng thông tin và bảo tàng.</p></div><div id="resource-links" class="resource-links"></div></section>
-        <div class="library-controls"><div class="filter-buttons" role="group" aria-label="Loại tư liệu"><button data-filter="all" class="is-active" aria-pressed="true">Tất cả</button><button data-filter="image" aria-pressed="false">Hình ảnh</button><button data-filter="story" aria-pressed="false">Câu chuyện</button><button data-filter="video" aria-pressed="false">Thước phim</button></div><div class="stage-filter-label"><span class="visually-hidden" id="library-stage-label">Lọc tư liệu theo giai đoạn</span><select id="library-stage" aria-label="Lọc tư liệu theo giai đoạn"><option value="all">Tất cả giai đoạn</option></select></div></div>
-        <div id="featured-film"></div>
-        <p id="result-count" class="result-count" role="status" aria-live="polite"></p>
-        <div id="media-grid" class="media-grid" aria-label="Danh sách tư liệu"></div>
-        <div id="empty-results" class="empty-state" hidden><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><h3>Chưa có tư liệu phù hợp</h3><p>Em thử chọn một loại tư liệu hoặc giai đoạn khác nhé.</p><button id="reset-filters" class="button button-outline">Xem tất cả tư liệu</button></div>
-        <div class="library-more"><button id="load-more" class="text-link">Xem thêm tư liệu <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
-      </div>
-    </section>
-    <section id="lam-theo-bac" class="activities-section wrap" aria-labelledby="activities-title">
-      <div class="activities-heading"><div class="lotus-divider" aria-hidden="true"><span></span><img src="assets/lotus-gold.png" alt="" width="63" height="51" loading="lazy"><span></span></div><p class="eyebrow">Việc làm của học sinh</p><h2 id="activities-title">Học tập và làm theo Bác</h2><p>Ở lớp, ở nhà, các em có thể bắt đầu bằng những việc dưới đây.</p></div>
-      <figure class="activity-album"><img id="activity-image" src="assets/activities.webp" width="1774" height="887" alt="Tranh minh họa học sinh cùng đọc sách, thu gom giấy tái chế và chăm sóc cây xanh" loading="lazy"><figcaption>Đọc sách cùng bạn · Thu gom giấy tái chế · Chăm sóc cây<br><span>Hình minh họa các hoạt động học sinh.</span></figcaption></figure>
-      <div id="activity-actions" class="activity-actions"></div>
-      <div class="activity-example"><span class="example-icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg></span><span><strong>Học sinh <span id="activity-school-name">Trường Tiểu học Gia Lâm</span> học tập và làm theo Bác</strong><span>Chăm học, giúp bạn và giữ gìn trường lớp từ những việc hằng ngày.</span></span></div>
     </section>
     <section class="source-section wrap" aria-labelledby="sources-title"><details id="source-details"><summary id="sources-title">Nguồn tham khảo <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="source-content"><div id="source-list"></div><h3>Nguồn ảnh</h3><div id="image-credits"></div></div></details></section>
     <noscript><div class="wrap noscript-message">Website cần JavaScript để mở timeline và kho tư liệu. Vui lòng bật JavaScript hoặc <a href="https://hochiminh.vn/cuoc-doi-su-nghiep">đọc tư liệu tại hochiminh.vn</a>.</div></noscript>

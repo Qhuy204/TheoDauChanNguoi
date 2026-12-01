@@ -2,6 +2,7 @@
 .openai
 .dev.vars*
 .env*
+*.dump
 !.env.example
 .vinext
 .wrangler

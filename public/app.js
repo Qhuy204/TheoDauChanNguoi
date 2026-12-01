@@ -2,6 +2,11 @@ import { enhanceSelect, setSelectValue, isSelectOpen } from './custom-select.js'
 import {publicJSON} from './client-cache.js';
 import {startPublicHeader} from './header.js';
 import {withResourceLinks} from './resource-links.js';
+import {museumNavigation} from './museum-navigation.js';
+import {museumImages, books, rooms, curatedStories} from './museum-data.js';
+import {mountExhibits} from './museum-exhibits.js';
+import {mountGames} from './museum-games.js';
+import {mountCommunity} from './museum-community.js';
 startPublicHeader();
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -19,12 +24,15 @@ let data;
 let media = [];
 let filter = 'all';
 let stageFilter = 'all';
+let roomFilter = -1;
+let search = '';
+const normalize = text => String(text ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
 let visibleCount = 6;
 let dialogOpener;
 let scrollQueued = false;
 const dialog = $('#media-dialog');
-const typeNames = { image: 'Hình ảnh', story: 'Câu chuyện', video: 'Thước phim' };
-const typeIcons = { image: 'image', story: 'book', video: 'film' };
+const typeNames = { image: 'Hình ảnh', story: 'Câu chuyện', video: 'Thước phim', book: 'Sách, tài liệu' };
+const typeIcons = { image: 'image', story: 'book', video: 'film', book: 'book' };
 
 function imageMarkup(image, extra = '') {
   return `<img src="${asset(image.src)}" alt="${escape(image.alt)}" loading="lazy" decoding="async" ${extra}>`;
@@ -47,15 +55,12 @@ function renderSite() {
   $('.hero-subtitle').textContent=data.site.subtitle;
   $('.sidebar-label').textContent=`${data.stages.length} chặng đường lịch sử`;
   $('.journey').setAttribute('aria-label',`${data.stages.length} chặng đường lịch sử`);
-  const labelTargets={heroEyebrow:'.hero .eyebrow',heroImageCaption:'.hero-art figcaption',overviewTitle:'#journey-overview-title',overviewEyebrow:'.overview-heading .eyebrow',overviewPrompt:'.overview-heading>p',libraryTitle:'#library-title',libraryEyebrow:'.library-section .eyebrow',libraryIntro:'.section-heading p:last-child',activitiesTitle:'#activities-title',activitiesEyebrow:'.activities-heading .eyebrow',activitiesIntro:'.activities-heading>p:last-child',postsTitle:'#home-posts-title',postsEyebrow:'.home-posts-heading .eyebrow',postsIntro:'.home-posts-heading>div>p:last-child',activityAlbumCaption:'.activity-album figcaption',activityExampleText:'.activity-example>span:last-child>span'};
+  const labelTargets={heroEyebrow:'.hero .eyebrow',heroImageCaption:'.hero-art figcaption',overviewTitle:'#journey-overview-title',overviewPrompt:'#dau-an .museum-heading p',libraryTitle:'#library-title',libraryEyebrow:'.library-section .eyebrow',libraryIntro:'.section-heading p:last-child',activitiesTitle:'#activities-title',activitiesEyebrow:'.activities-heading .eyebrow',activitiesIntro:'.activities-heading>p:last-child',postsTitle:'#home-posts-title',postsEyebrow:'.home-posts-heading .eyebrow',postsIntro:'.home-posts-heading>div>p:last-child',activityAlbumCaption:'.activity-album figcaption',activityExampleText:'.activity-example>span:last-child>span'};
   for(const [key,selector]of Object.entries(labelTargets)){const el=$(selector);if(el&&data.site.labels?.[key]!==undefined)el.textContent=data.site.labels[key];}
   $('.hero-years strong').textContent=data.site.lifespan||'1890 – 1969';$('.hero-years span').textContent=data.site.personCaption||'Chủ tịch Hồ Chí Minh';
   $('.hero-dates').textContent=`${data.site.lifespan||'1890 – 1969'} · ${data.stages.length} chặng đường lịch sử`;
   if(data.site.logoImage)$$('img.brand-mark').forEach(img=>{img.src=asset(data.site.logoImage);});
 
-  $('#overview-timeline').style.setProperty('--stage-count',data.stages.length);
-  $('#overview-timeline').style.setProperty('--timeline-length',`${Math.max(0,data.stages.length-1)*112}px`);
-  $('#overview-timeline').innerHTML = data.stages.map(stage => `<a class="overview-stop" href="#${escape(stage.id)}"><span>${escape(stage.years.replaceAll(' ', ''))}</span><small>${escape(stage.shortTitle)}</small></a>`).join('');
   $('#stage-navigation').innerHTML = data.stages.map((stage, i) => `<a href="#${escape(stage.id)}" class="stage-link${i === 0 ? ' is-active' : ''}"${i === 0 ? ' aria-current="location"' : ''}><strong>${escape(stage.years)}</strong><span>${escape(stage.title)}</span></a>`).join('');
   const options = data.stages.map(stage => `<option value="${escape(stage.id)}">${escape(stage.years)} · ${escape(stage.title)}</option>`).join('');
   $('#stage-select').innerHTML = options;
@@ -87,15 +92,24 @@ function prepareMedia() {
   const stories = data.stories.map(story => ({ ...story, type: 'story' }));
   const videos = data.videos.map(video => ({ ...video, type: 'video' }));
   const order=id=>{const index=data.stages.findIndex(s=>s.id===id);return index<0?data.stages.length:index;};
-  media = [...images,...stories,...videos].sort((a,b)=>order(a.stage)-order(b.stage));
+  media = [...images,...stories,...videos,...books].sort((a,b)=>order(a.stage)-order(b.stage));
 }
 
 function renderLibrary() {
-  const showFeature = filter === 'all' && stageFilter === 'all' && data.videos.length>0;
+  const showFeature = filter === 'all' && stageFilter === 'all' && roomFilter === -1 && !search && data.videos.length>0;
   const film = data.videos[0];
-  const image = film?data.images[film.image]:null;
+  const image = film?(data.images[film.image] || Object.values(data.images)[0]):null;
   $('#featured-film').innerHTML = showFeature ? `<div class="featured-film"><button class="featured-thumbnail portrait-bg" data-open="video:${escape(film.id)}" aria-label="Xem phim: ${escape(film.title)}">${imageMarkup(image)}<span class="play-button">${icon('play')}</span></button><div class="featured-copy"><p class="eyebrow">Thước phim nổi bật</p><h3>${escape(film.shortTitle)}</h3><p>${escape(film.description)}</p><button class="button button-primary" data-open="video:${escape(film.id)}">Xem thước phim ${icon('play')}</button></div></div>` : '';
-  const matching = media.filter(item => (filter === 'all' || item.type === filter) && (stageFilter === 'all' || item.stage === stageFilter || item.stage === 'all') && !(showFeature && item.id === film?.id));
+  const room = rooms[roomFilter];
+  const matching = media.filter(item => {
+    if ((filter !== 'all' && item.type !== filter) || (stageFilter !== 'all' && item.stage !== stageFilter && item.stage !== 'all')) return false;
+    if (room && !(item.rooms ? item.rooms.includes(roomFilter) : room.images.includes(item.image) || room.stages.includes(item.stage) || item.type === 'video' && item.stage === 'all' && roomFilter === 5)) return false;
+    if (showFeature && item.id === film?.id) return false;
+    const image = data.images[item.image];
+    const stage = data.stages.find(stage => stage.id === item.stage);
+    const keywords = normalize([item.title,item.date,item.caption,item.description,item.summary,item.sourceName,image?.caption,stage?.years,stage?.place,stage?.title,room?.title].join(' '));
+    return search.split(/\s+/).every(word => keywords.includes(word));
+  });
   $('#media-grid').innerHTML = matching.slice(0, visibleCount).map(renderMediaCard).join('');
   const visible = Math.min(visibleCount, matching.length);
   $('#result-count').textContent = matching.length ? `Đang xem ${visible} / ${matching.length} tư liệu${showFeature ? ' · cùng thước phim nổi bật' : ''}` : '';
@@ -109,26 +123,38 @@ function renderLibrary() {
 }
 
 function renderMediaCard(item) {
-  const image = data.images[item.image];
+  const image = data.images[item.image] || Object.values(data.images)[0];
   const caption = image.kind === 'illustration' ? 'Tranh minh họa' : item.type === 'image' ? image.caption : '';
-  return `<article class="media-card"><button data-open="${escape(item.type)}:${escape(item.id)}" aria-label="${item.type === 'video' ? 'Xem phim' : item.type === 'story' ? 'Đọc câu chuyện' : 'Xem ảnh'}: ${escape(item.title)}"><span class="media-thumbnail${item.image === 'portrait' ? ' portrait-bg' : ''}">${imageMarkup(image)}${item.type === 'video' ? `<span class="play-button">${icon('play')}</span>` : ''}</span>${caption ? `<small>${escape(caption)}</small>` : ''}<h3>${escape(item.title)}</h3><span class="media-type">${icon(typeIcons[item.type])}${typeNames[item.type]}</span></button></article>`;
+  return `<article class="media-card"><button data-open="${escape(item.type)}:${escape(item.id)}" aria-label="${item.type === 'video' ? 'Xem phim' : item.type === 'story' ? 'Đọc câu chuyện' : item.type === 'book' ? 'Xem tài liệu' : 'Xem ảnh'}: ${escape(item.title)}"><span class="media-thumbnail${item.image === 'portrait' ? ' portrait-bg' : ''}">${imageMarkup(image)}${item.type === 'video' ? `<span class="play-button">${icon('play')}</span>` : ''}</span>${caption ? `<small>${escape(caption)}</small>` : ''}<h3>${escape(item.title)}</h3><span class="media-type">${icon(typeIcons[item.type])}${typeNames[item.type]}</span></button></article>`;
 }
 
 function openMedia(type, id, opener) {
   let html = '';
-  if (type === 'image') {
+  const imageNote = image => '<p class="museum-note">' + escape(image.credit || (image.kind === 'illustration' ? 'Tranh minh họa' : 'Ảnh do ban biên tập cung cấp')) + (image.url ? ' · ' + external(image.url,'Hồ sơ nguồn ↗') : '') + (image.licenseUrl ? ' · ' + external(image.licenseUrl,'Giấy phép ↗') : '') + '</p>';
+  if (type === 'book') {
+    const book = books.find(item => item.id === id);
+    if (!book) return;
+    html = `<article class="dialog-reading"><p class="exhibit-date">${escape(book.date)}</p><h2 id="dialog-title" tabindex="-1">${escape(book.title)}</h2><p>${escape(book.description)}</p><p>${external(book.url,book.sourceName+' ↗')}</p></article>`;
+  } else if (type === 'image') {
     const image = data.images[id];
     if (!image) return;
-    html = `<figure class="dialog-photo"><div class="dialog-image-stage">${imageMarkup(image, 'class="dialog-image"')}</div><figcaption class="dialog-photo-caption"><h2 id="dialog-title" tabindex="-1">${escape(image.title)}</h2><p class="dialog-caption">${escape(image.caption)}</p></figcaption></figure>`;
+    html = `<figure class="dialog-photo"><div class="dialog-image-stage">${imageMarkup(image, 'class="dialog-image"')}</div><figcaption class="dialog-photo-caption"><h2 id="dialog-title" tabindex="-1">${escape(image.title)}</h2><p class="dialog-caption">${escape(image.caption)}</p>${imageNote(image)}</figcaption></figure>`;
   } else if (type === 'story') {
-    const story = data.stories.find(item => item.id === id);
+    const story = [...data.stories,...(data.museumVersion ? [] : curatedStories)].find(item => item.id === id);
     if (!story) return;
-    const image = data.images[story.image];
-    html = `<article class="dialog-reading"><h2 id="dialog-title" tabindex="-1">${escape(story.title)}</h2><figure class="story-figure">${imageMarkup(image, `class="story-image${story.image === 'portrait' ? ' portrait-bg' : ''}"`)}<figcaption class="dialog-caption">${escape(image.caption)}</figcaption></figure><div class="story-copy">${story.paragraphs.map(paragraph => `<p class="story-paragraph">${escape(paragraph)}</p>`).join('')}</div><aside class="story-question"><strong>Cùng trao đổi</strong><p>${escape(story.question)}</p></aside></article>`;
+    const image = data.images[story.image] || Object.values(data.images)[0];
+    const sources = story.source ? [external(story.source,'Tư liệu đối chiếu ↗')] : (story.sourceIds || []).map(key => data.sources[key]).filter(Boolean).map(source => external(source.url,source.name+' ↗'));
+    html = `<article class="dialog-reading"><p class="exhibit-date">Bài đọc biên soạn theo tư liệu</p>
+      <h2 id="dialog-title" tabindex="-1">${escape(story.title)}</h2><figure class="story-figure">${imageMarkup(image,'class="story-image"')}
+      <figcaption class="dialog-caption">${escape(image.caption)}${imageNote(image)}</figcaption></figure>
+      <div class="story-copy">${story.paragraphs.map(paragraph => `<p class="story-paragraph">${escape(paragraph)}</p>`).join('')}</div>
+      <aside class="story-question"><strong>Điều em học được</strong><p>${escape(story.lesson || 'Thử kể lại một điều em hiểu được từ câu chuyện.')}</p>
+      <strong>Một việc em sẽ làm</strong><p>${escape(story.action || story.question || 'Chia sẻ điều em vừa đọc với một người bạn.')}</p></aside>
+      <div class="dialog-source-links">${sources.join(' · ')}</div></article>`;
   } else if (type === 'video') {
     const video = data.videos.find(item => item.id === id);
     if (!video) return;
-    html = `<article class="dialog-film"><h2 id="dialog-title" tabindex="-1">${escape(video.title)}</h2><video id="active-video" class="video-player" controls playsinline preload="none" poster="${asset(data.images[video.image].src)}" aria-label="${escape(video.title)}"><source src="${safeUrl(video.src)}" type="video/mp4">Trình duyệt chưa hỗ trợ phát phim. Em có thể mở phim tại nguồn bên dưới.</video><div class="video-error" id="video-error" role="status" hidden>Phim chưa phát được ở đây. Em hãy bấm “Xem phim tại nguồn” bên dưới để tiếp tục.</div><p class="video-summary">${escape(video.summary)}</p><div class="dialog-source-links">${external(video.url, 'Xem phim tại nguồn ↗')}</div></article>`;
+    html = `<article class="dialog-film"><h2 id="dialog-title" tabindex="-1">${escape(video.title)}</h2><video id="active-video" class="video-player" controls playsinline preload="none" poster="${asset(data.images[video.image].src)}" aria-label="${escape(video.title)}"><source src="${safeUrl(video.src)}" type="video/mp4">Trình duyệt chưa hỗ trợ phát phim. Em có thể mở phim tại nguồn bên dưới.</video><div class="video-error" id="video-error" role="status" hidden>Phim chưa phát được ở đây. Em hãy bấm “Xem phim tại nguồn” bên dưới để tiếp tục.</div><p class="video-summary">${escape(video.summary || video.description)}</p><p class="museum-note">${escape(video.date || data.stages.find(stage=>stage.id===video.stage)?.years || 'Tuyển tập nhiều giai đoạn')} · ${escape(video.sourceName)}</p><div class="dialog-source-links">${external(video.url, 'Xem phim tại nguồn ↗')}</div></article>`;
   } else return;
   dialogOpener = opener;
   dialog.dataset.type = type;
@@ -157,7 +183,7 @@ function clearMedia() {
 
 function updateReadingPosition() {
   const offset = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header')) + (window.innerWidth <= 940 ? 110 : 70);
-  const sections = ['gioi-thieu', 'bai-viet-moi', 'hanh-trinh', 'tu-lieu', 'lam-theo-bac'];
+  const sections = museumNavigation.map(([id])=>id);
   let current = sections[0];
   sections.forEach(id => { if (document.getElementById(id).getBoundingClientRect().top <= offset) current = id; });
   $$('.main-nav a').forEach(link => {
@@ -166,7 +192,7 @@ function updateReadingPosition() {
     if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
   });
   let stage = data.stages[0];
-  data.stages.forEach(item => { if (document.getElementById(item.id).getBoundingClientRect().top <= offset + 40) stage = item; });
+  data.stages.forEach(item => { if (document.getElementById(item.id)?.getClientRects().length && document.getElementById(item.id).getBoundingClientRect().top <= offset + 40) stage = item; });
   $$('.stage-link').forEach(link => {
     const active = link.hash === `#${stage.id}`;
     link.classList.toggle('is-active', active);
@@ -186,6 +212,7 @@ function goToStage(id) {
   const target = document.getElementById(id);
   if (!target || !data.stages.some(stage => stage.id === id)) return;
   if (location.hash !== `#${id}`) history.pushState(null, '', `#${id}`);
+  $('.biography-detail').open = true;
   target.scrollIntoView({ behavior: 'instant', block: 'start' });
   target.focus({ preventScroll: true });
   setSelectValue($('#stage-select'), id);
@@ -214,9 +241,13 @@ function attachEvents() {
   addEventListener('popstate', () => {
     const id = location.hash.slice(1);
     if (data.stages.some(stage => stage.id === id)) {
+      $('.biography-detail').open = true;
       document.getElementById(id).scrollIntoView({ behavior: 'instant' });
       updateReadingPosition();
     }
+  });
+  $('#museum-search').addEventListener('input', event => {
+    search = normalize(event.target.value.trim()); visibleCount = 6; renderLibrary();
   });
   $('#library-stage').addEventListener('change', event => { stageFilter = event.target.value; visibleCount = 6; renderLibrary(); });
   $('#load-more').addEventListener('click', () => {
@@ -227,7 +258,9 @@ function attachEvents() {
     if (firstNew) firstNew.focus({ preventScroll: true });
   });
   $('#reset-filters').addEventListener('click', () => {
-    filter = 'all'; stageFilter = 'all'; visibleCount = 6;
+    filter = 'all'; stageFilter = 'all'; visibleCount = 6; roomFilter = -1; search = '';
+    $('#museum-search').value = '';
+    $$('#museum-rooms button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.room==='-1')));
     setSelectValue($('#library-stage'), 'all'); renderLibrary();
     $('[data-filter="all"]').focus({ preventScroll: true });
   });
@@ -235,7 +268,7 @@ function attachEvents() {
   dialog.addEventListener('close', clearMedia);
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'Tab') return;
-    const controls = $$('button:not(:disabled), a[href], video[controls], [tabindex="0"]', dialog)
+    const controls = $$('button:not(:disabled), a[href], summary, video[controls], [tabindex="0"]', dialog)
       .filter(control => control.getClientRects().length);
     const first = controls[0], last = controls[controls.length - 1];
     // The heading receives initial focus; its next Tab should reach a control.
@@ -252,7 +285,7 @@ function attachEvents() {
   addEventListener('scroll', () => { if (!scrollQueued) { requestAnimationFrame(updateReadingPosition); scrollQueued = true; } }, { passive: true });
   addEventListener('resize', updateReadingPosition);
   // A broken remote/local image keeps its accessible description visible.
-  document.addEventListener('error', event => { if (event.target instanceof HTMLImageElement) event.target.classList.add('image-failed'); }, true);
+
 }
 
 function outsideDialog(event) {
@@ -262,20 +295,37 @@ function outsideDialog(event) {
 
 async function init() {
   try {
-    const result = await publicJSON('/api/cms/site-content');
-    data = result.content;
+    try {
+      const result = await publicJSON('/api/cms/site-content');
+      if (!result.content?.site || !result.content.stages?.length) throw new Error('Missing content');
+      data = result.content;
+    } catch {
+      const backup = await fetch('/data/content.json');
+      if (!backup.ok) throw new Error('Missing backup');
+      data = await backup.json();
+      $('#refresh-site-content').hidden = false;
+      $('#refresh-site-content').textContent = 'Đang xem tư liệu dự phòng · Thử tải lại';
+    }
+    if (!data.museumVersion) data.images = {...museumImages,...data.images};
+    data.site = {...data.site, labels:{...data.site.labels}};
+    if (!data.museumVersion) for (const label of ['heroEyebrow','overviewTitle','libraryTitle','libraryIntro','activitiesTitle']) delete data.site.labels[label];
     renderSite(); prepareMedia();
     enhanceSelect($('#stage-select')); enhanceSelect($('#library-stage'));
     renderLibrary(); attachEvents();
+    mountExhibits(data,{escape,asset,external,imageMarkup,renderMediaCard,onRoom:room=>{
+      roomFilter=room; visibleCount=6; renderLibrary();
+    }});
+    mountGames(data);
     updateReadingPosition();
     if (location.hash) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (data.stages.some(stage=>stage.id === target?.id)) $('.biography-detail').open = true;
       if (target) requestAnimationFrame(() => { target.scrollIntoView({ behavior: 'instant' }); updateReadingPosition(); });
     }
   } catch (error) {
     $('#load-error').hidden = false;
     $('#chapters').setAttribute('aria-busy', 'false');
-    $('#overview-timeline').textContent = 'Hành trình đang chờ em khám phá.';
+    $('#milestone-detail').textContent = 'Chưa tải được dấu mốc.';
     $('#retry-load').addEventListener('click', () => location.reload(), { once: true });
     console.error('Không tải được dữ liệu website:', error);
   }
@@ -307,5 +357,15 @@ $('#home-posts-retry')?.addEventListener('click', loadHomePosts);
 addEventListener('cms:public-updated',event=>{if(event.detail.path==='/api/cms/posts')loadHomePosts();else{$('#refresh-site-content').hidden=false;}});
 addEventListener('storage',event=>{if(event.key==='cms:invalidate'){$('#refresh-site-content').hidden=false;loadHomePosts();}});
 $('#refresh-site-content')?.addEventListener('click',()=>location.reload());
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement)) return;
+  const fallback = image.id === 'hero-image' ? '/assets/hero.webp' : image.id === 'activity-image' ? '/assets/activities.webp' : '/assets/lotus-gold.png';
+  if (image.dataset.fallback || image.src.endsWith(fallback)) return;
+  image.dataset.fallback = 'true';
+  image.alt = image.alt ? 'Chưa tải được ảnh: ' + image.alt : '';
+  image.src = fallback;
+}, true);
 init();
+mountCommunity();
 loadHomePosts();
