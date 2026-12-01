@@ -13,13 +13,14 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
   function exhibit(item, image, isPlace = false) {
     const key = images[item.image] ? item.image : Object.keys(images)[0];
     const chapter = !isPlace && data.stages.find(stage => stage.id === item.stage);
-    return `<figure><button type="button" class="image-open" data-open="image:${escape(key)}"
+    const figure = `<figure><button type="button" class="image-open" data-open="image:${escape(key)}"
       aria-label="Phóng to ${escape(image.title)}">${imageMarkup(image)}</button>
-      <figcaption>${escape(image.caption)} ${image.url ? external(image.url,'Nguồn ảnh ↗') : ''}</figcaption></figure>
-      <div class="museum-exhibit-copy"><p class="exhibit-date">${escape(item.date)}${isPlace ? ' · ' + escape(item.region) : ''}</p>
+      <figcaption>${escape(image.caption)} ${image.url ? external(image.url,'Nguồn ảnh ↗') : ''}</figcaption></figure>`;
+    const copy = `<div class="museum-exhibit-copy"><p class="exhibit-date">${escape(item.date)}${isPlace ? ' · ' + escape(item.region) : ''}</p>
       <h3>${escape(item.name || item.title)}</h3><p>${escape(item.text)}</p>${question(item)}
       <div class="exhibit-links">${external(item.source,'Đọc tư liệu gốc ↗')}
       ${chapter ? `<a class="stage-link museum-read-more" href="#${escape(chapter.id)}">Đọc về giai đoạn này →</a>` : ''}</div></div>`;
+    return isPlace ? copy + figure : figure + copy;
   }
 
   const controls = byId('milestone-controls');
@@ -38,16 +39,17 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
 
   const map = byId('journey-map');
   const placeControls = byId('place-controls');
-  let selectedPlace = 2;
-  let region = 'world';
+  let selectedPlace = 0;
+  let region = 'local';
   function showMap() {
-    map.innerHTML = `<div class="map-switch museum-choices" role="group" aria-label="Vùng bản đồ">
-      <button type="button" data-region="world" aria-pressed="${region==='world'}">Âu – Á</button>
-      <button type="button" data-region="local" aria-pressed="${region==='local'}">Việt Nam</button></div>
+    map.innerHTML = `<div class="atlas-toolbar"><span>Điểm dừng ${selectedPlace+1}/${places.length}</span>
+      <div class="map-switch" role="group" aria-label="Vùng bản đồ">
+      <button type="button" data-region="local" aria-pressed="${region==='local'}">Việt Nam</button>
+      <button type="button" data-region="world" aria-pressed="${region==='world'}">Âu – Á</button></div></div>
       ${journeyMap(region,{selected:selectedPlace})}`;
   }
   placeControls.innerHTML = places.map((place,index) =>
-    `<button type="button" data-place="${index}" aria-pressed="${index === selectedPlace}">${index + 1}. ${escape(place.name)}</button>`).join('');
+    `<button type="button" data-place="${index}" aria-pressed="${index === selectedPlace}"><span aria-hidden="true">${index + 1}</span>${escape(place.name)}</button>`).join('');
   function selectPlace(index, fromMap = false) {
     selectedPlace = index;
     if (!mapHasPlace(region,index)) region = region === 'world' ? 'local' : 'world';
@@ -63,7 +65,7 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
     if (marker) selectPlace(Number(marker.dataset.place), map.contains(marker));
     if (regionButton) {
       region = regionButton.dataset.region;
-      selectPlace(mapHasPlace(region,selectedPlace) ? selectedPlace : region === 'local' ? 0 : 2);
+      selectPlace(mapHasPlace(region,selectedPlace) ? selectedPlace : region === 'local' ? 0 : 3);
       map.querySelector(`[data-region="${region}"]`).focus({preventScroll:true});
     }
   });

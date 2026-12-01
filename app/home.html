@@ -89,11 +89,14 @@
     </section>
     <section id="ban-do" class="museum-map-section museum-section">
       <div class="wrap">
-        <div class="museum-heading"><h2>Theo dấu chân Người</h2><p>Chọn một địa danh trên bản đồ để đọc câu chuyện gắn với nơi ấy.</p></div>
+        <div class="museum-heading"><h2>Theo dấu chân Người</h2><p>Chọn một điểm dừng để đọc câu chuyện về Bác tại nơi đó.</p></div>
         <div class="museum-map-layout">
-          <div><div id="journey-map"></div><p class="museum-note">Bản đồ các điểm tiêu biểu. Đường nối thể hiện thứ tự khám phá. <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Nền bản đồ Natural Earth</a>.</p>
-            <div id="place-controls" class="museum-choices" role="group" aria-label="Địa danh"></div></div>
+          <div class="atlas-panel">
+            <div id="journey-map"></div>
+            <div class="atlas-legend"><span>Các điểm dừng tiêu biểu</span><a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a></div>
+          </div>
           <div id="place-detail" aria-live="polite"></div>
+          <div id="place-controls" class="atlas-index" role="group" aria-label="Chọn địa danh"></div>
         </div>
       </div>
     </section>
