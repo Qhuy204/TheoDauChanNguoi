@@ -1,4 +1,5 @@
 import {milestones, places, rooms, storyTopics, curatedStories} from './museum-data.js';
+import {journeyMap,mapHasPlace} from './journey-map.js';
 
 export function mountExhibits(data, {escape, asset, external, imageMarkup, renderMediaCard, onRoom}) {
   const byId = id => document.getElementById(id);
@@ -38,32 +39,18 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
   const map = byId('journey-map');
   const placeControls = byId('place-controls');
   let selectedPlace = 2;
-  let localMap = false;
+  let region = 'world';
   function showMap() {
-    const bounds = localMap ? [98,6,116,25] : [-18,-8,145,73];
-    const [west,south,east,north] = bounds;
-    const project = ([lon,lat]) => [(lon-west)/(east-west)*100, (north-lat)/(north-south)*100];
-    const indices = localMap ? [0,1,2,5,6] : [2,3,4];
-    // Distinguish the nearby villages with offset labels and a shared location on the base map.
-    const markers = indices.map(index => {
-      const [x,y] = project(places[index].coords);
-      const shift = localMap && index === 0 ? -8 : localMap && index === 1 ? 8 : localMap && index === 5 ? 6 : 0;
-      return `<button type="button" class="map-marker" data-place="${index}" style="--x:${x+shift}%;--y:${y}%"
-        aria-label="${escape(places[index].name)}" aria-pressed="${index === selectedPlace}">${index + 1}</button>`;
-    });
-    const route = (localMap ? [0,2,5,6] : [2,3,4,5,6]).map(i => project(places[i].coords).join(',')).join(' ');
     map.innerHTML = `<div class="map-switch museum-choices" role="group" aria-label="Vùng bản đồ">
-      <button type="button" data-region="world" aria-pressed="${!localMap}">Âu – Á</button>
-      <button type="button" data-region="local" aria-pressed="${localMap}">Việt Nam</button></div>
-      <div class="map-surface"><img alt="" src="/assets/map-${localMap ? 'viet-nam' : 'eurasia'}.svg" width="800" height="440">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${route}"/></svg>${markers.join('')}</div>`;
+      <button type="button" data-region="world" aria-pressed="${region==='world'}">Âu – Á</button>
+      <button type="button" data-region="local" aria-pressed="${region==='local'}">Việt Nam</button></div>
+      ${journeyMap(region,{selected:selectedPlace})}`;
   }
   placeControls.innerHTML = places.map((place,index) =>
     `<button type="button" data-place="${index}" aria-pressed="${index === selectedPlace}">${index + 1}. ${escape(place.name)}</button>`).join('');
   function selectPlace(index, fromMap = false) {
     selectedPlace = index;
-    if ([0,1,5,6].includes(index)) localMap = true;
-    if (index === 3 || index === 4) localMap = false;
+    if (!mapHasPlace(region,index)) region = region === 'world' ? 'local' : 'world';
     showMap();
     placeControls.querySelectorAll('button').forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
     const item = places[index];
@@ -72,12 +59,12 @@ export function mountExhibits(data, {escape, asset, external, imageMarkup, rende
   }
   byId('ban-do').addEventListener('click', event => {
     const marker = event.target.closest('[data-place]');
-    const region = event.target.closest('[data-region]');
+    const regionButton = event.target.closest('[data-region]');
     if (marker) selectPlace(Number(marker.dataset.place), map.contains(marker));
-    if (region) {
-      localMap = region.dataset.region === 'local';
-      showMap();
-      map.querySelector(`[data-region="${region.dataset.region}"]`).focus({preventScroll:true});
+    if (regionButton) {
+      region = regionButton.dataset.region;
+      selectPlace(mapHasPlace(region,selectedPlace) ? selectedPlace : region === 'local' ? 0 : 2);
+      map.querySelector(`[data-region="${region}"]`).focus({preventScroll:true});
     }
   });
   selectPlace(selectedPlace);

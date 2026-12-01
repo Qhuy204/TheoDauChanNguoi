@@ -91,10 +91,10 @@
       <div class="wrap">
         <div class="museum-heading"><h2>Theo dấu chân Người</h2><p>Chọn một địa danh trên bản đồ để đọc câu chuyện gắn với nơi ấy.</p></div>
         <div class="museum-map-layout">
-          <div><div id="journey-map"></div><p class="museum-note">Bản đồ các điểm tiêu biểu. Đường nối thể hiện thứ tự khám phá. <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Nền bản đồ Natural Earth</a>.</p></div>
+          <div><div id="journey-map"></div><p class="museum-note">Bản đồ các điểm tiêu biểu. Đường nối thể hiện thứ tự khám phá. <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Nền bản đồ Natural Earth</a>.</p>
+            <div id="place-controls" class="museum-choices" role="group" aria-label="Địa danh"></div></div>
           <div id="place-detail" aria-live="polite"></div>
         </div>
-        <div id="place-controls" class="museum-choices" role="group" aria-label="Địa danh"></div>
       </div>
     </section>
     <section id="tu-lieu" class="library-section museum-section" aria-labelledby="library-title">
@@ -137,17 +137,17 @@
       <div id="share-items" class="community-grid" aria-live="polite"><p>Đang tải bài chia sẻ…</p></div>
       <details id="share-box" class="share-box">
         <summary>Gửi bài của em</summary>
-        <form id="share-form" class="museum-form">
+        <form id="share-form" class="museum-form" method="post" action="/api/museum/entries">
           <p>Thầy cô sẽ đọc bài trước khi đăng. Em dùng bút danh và tránh ghi họ tên thật, địa chỉ hoặc số điện thoại.</p>
           <label>Loại bài<select name="category" required></select></label>
           <label>Bút danh <input name="displayName" maxlength="40" placeholder="Ví dụ: Sen nhỏ" required></label>
           <label>Tiêu đề <input name="title" maxlength="100" required></label>
           <label class="full-field">Nội dung <textarea name="body" rows="5" minlength="10" maxlength="2000" required></textarea></label>
-          <label>Ảnh đính kèm <input type="file" name="image" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG hoặc WebP, tối đa 2 MB.</small></label>
+          <label>Ảnh đính kèm <input type="file" name="image" accept="image/*"><small>Ảnh gửi lên tối đa 2 MB sau khi thu nhỏ.</small></label>
           <label>Liên kết video (nếu có)<input type="url" name="videoUrl" maxlength="300" placeholder="Liên kết YouTube"></label>
           <label class="museum-trap" aria-hidden="true">Địa chỉ website <input name="website" tabindex="-1" autocomplete="off"></label>
           <label class="consent full-field"><input type="checkbox" name="consent" required> Em đã hỏi ý kiến thầy cô hoặc người thân trước khi gửi ảnh, video hay bài viết để đăng công khai.</label>
-          <button class="button button-primary" type="submit">Gửi thầy cô duyệt</button>
+          <button class="button button-primary" type="submit" disabled>Gửi thầy cô duyệt</button>
           <p id="share-status" class="full-field" role="status"></p>
         </form>
       </details>

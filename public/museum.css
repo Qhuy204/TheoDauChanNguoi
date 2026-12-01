@@ -105,13 +105,16 @@ html:has(.museum-header) { --header:140px; }
 .museum-map-layout > div + div { border-left:1px solid #bc9b69; padding-left:22px; }
 #place-detail .museum-exhibit-copy { margin-top:12px; }
 .museum-map-layout .museum-note { margin-top:7px; }
-.map-surface { position:relative; aspect-ratio:800 / 440; isolation:isolate; }
+.map-surface { position:relative; width:100%; aspect-ratio:800 / 440; isolation:isolate; }
 .map-surface > img,.map-surface > svg { display:block; width:100%; height:100%; border-radius:4px; }
-.map-surface > svg { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.map-surface > img,.map-surface > svg { position:absolute; inset:0; }
+.map-surface > svg { pointer-events:none; overflow:hidden; }
 .map-surface polyline { fill:none; stroke:var(--museum-red); stroke-width:1.1px; stroke-dasharray:5 4; vector-effect:non-scaling-stroke; }
+.map-surface line { stroke:var(--museum-red); stroke-width:1.3px; vector-effect:non-scaling-stroke; }
+.map-surface ellipse { fill:var(--museum-red); }
 .map-marker {
   position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-50%); z-index:1;
-  display:grid; place-items:center; width:clamp(25px,3.5vw,42px); aspect-ratio:1; padding:0; border:2px solid #fff9ec;
+  display:grid; place-items:center; width:44px; min-height:44px; aspect-ratio:1; padding:0; border:2px solid #fff9ec;
   border-radius:50%; background:var(--museum-red); color:#fff; font:700 clamp(12px,1.7vw,17px)/1 system-ui,sans-serif;
 }
 .map-marker[aria-pressed=true],.map-marker:hover { background:#fff4d8;color:var(--museum-red);border-color:var(--museum-red);z-index:2; }
@@ -128,6 +131,8 @@ html:has(.museum-header) { --header:140px; }
 .museum-rooms .museum-room-all { grid-column:1/-1; justify-self:start; padding:8px 16px; font-size:14px; }
 .museum-search,.museum-form label,#game-stage form label,.certificate-controls label { display:grid; gap:5px; font-size:14px; font-weight:600; }
 .museum-search { max-width:580px; }
+.museum-home .filter-buttons { flex-wrap:wrap; gap:0 clamp(8px,2vw,24px); justify-content:flex-start; min-width:0; }
+.museum-home .filter-buttons button { white-space:normal; min-height:44px; }
 .museum-search input,.museum-form input:not([type=checkbox]),.museum-form textarea,.museum-form select,#game-stage input,#game-stage select,.certificate-controls input {
   box-sizing:border-box; width:100%; min-width:0; min-height:44px; border:1px solid #a78d78; border-radius:3px; padding:8px 12px;
   background:var(--museum-paper); font:inherit; color:inherit;
@@ -149,6 +154,7 @@ html:has(.museum-header) { --header:140px; }
 .share-box { margin:20px 0; border:1px solid var(--museum-line); padding:14px 18px; background:var(--museum-paper); }
 .share-box summary { color:var(--museum-red); }
 .museum-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:14px; align-items:start; }
+fieldset.museum-form { min-width:0; border:0; margin-inline:0; padding:0; }
 .museum-form > p,.museum-form .full-field { grid-column:1/-1; }
 .museum-form .consent { display:flex; align-items:flex-start; font-weight:400; }
 .museum-form .consent input { width:18px; height:18px; flex-shrink:0; }
@@ -191,6 +197,8 @@ html:has(.museum-header) { --header:140px; }
   .museum-heading { gap:10px; }
   .museum-heading > .staff-edit-link { grid-row:auto; }
   .museum-map-layout > div + div { border-left:0; padding-left:0; }
+  .map-surface { min-height:190px; }
+  .museum-home .library-controls { gap:8px; }
   #place-detail figure img { max-height:245px; }
   .milestone-controls { grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; }
   .milestone-controls button { padding:8px 5px; }

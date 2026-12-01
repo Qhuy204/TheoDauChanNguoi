@@ -1,9 +1,11 @@
 import {schoolCategories, shareCategories} from './museum-categories.js';
+import {museumFormData,museumResponse} from './museum-form.js';
 
 export function mountCommunity() {
   const form = document.getElementById('share-form');
   const status = document.getElementById('share-status');
   const select = form.elements.namedItem('category');
+  const submit = form.querySelector('button[type=submit]');
   for (const [value,label] of Object.entries(shareCategories)) select.add(new Option(label,value));
   let submissionId;
   let entries = [];
@@ -64,11 +66,16 @@ export function mountCommunity() {
       section.list.append(article);
     }
   }
+  let loading;
   async function load() {
+    if (loading) return loading;
+    loading = loadEntries().finally(()=>{loading=undefined;});
+    return loading;
+  }
+  async function loadEntries() {
     try {
-      const response = await fetch('/api/museum/entries',{signal:AbortSignal.timeout(15000)});
-      if (!response.ok) throw new Error();
-      entries = (await response.json()).items;
+      const response = await fetch('/api/museum/entries',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+      entries = (await museumResponse(response)).items;
       sections.forEach(renderSection);
     } catch {
       for (const section of sections) {
@@ -80,27 +87,42 @@ export function mountCommunity() {
       }
     }
   }
+  const updateCategory = () => {
+    form.elements.namedItem('image').required = select.value === 'tranh-ve';
+    form.elements.namedItem('videoUrl').required = select.value === 'video';
+  };
+  form.addEventListener('input',()=>{submissionId=undefined;updateCategory();});
+  form.addEventListener('change',updateCategory);
   form.addEventListener('submit',async event=>{
     event.preventDefault();
-    const button = form.querySelector('button[type=submit]');
-    if (button.disabled) return;
-    button.disabled = true;
+    if (submit.disabled) return;
+    submit.disabled = true;
+    const fields = [...form.querySelectorAll('input,select,textarea')];
     status.textContent = 'Đang gửi bài…';
     try {
-      const payload = new FormData(form);
+      const preparing = museumFormData(form);
+      fields.forEach(field=>{field.disabled=true;});
+      const payload = await preparing;
       submissionId ||= crypto.randomUUID();
       payload.set('id',submissionId);
       const response = await fetch('/api/museum/entries',{method:'POST',body:payload,headers:{'X-Requested-With':'museum'},signal:AbortSignal.timeout(25000)});
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+      await museumResponse(response);
       status.textContent = 'Đã gửi bài. Thầy cô sẽ duyệt trước khi đăng.';
       form.reset();
+      updateCategory();
       submissionId = undefined;
     } catch (error) {
       status.textContent = error instanceof Error && error.name === 'Error' ? error.message : 'Chưa gửi được bài. Em thử lại nhé.';
-    } finally { button.disabled = false; }
+    } finally {
+      fields.forEach(field=>{field.disabled=false;});
+      submit.disabled = false;
+    }
   });
+  updateCategory();
+  submit.disabled = false;
   load();
+  addEventListener('storage',event=>{if(event.key==='cms:museum-changed')load();});
+  addEventListener('pageshow',event=>{if(event.persisted)load();});
   try {
     if (!sessionStorage.getItem('museum-visit-counted')) {
       sessionStorage.setItem('museum-visit-counted','1');

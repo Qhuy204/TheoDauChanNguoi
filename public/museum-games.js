@@ -1,4 +1,5 @@
 import {milestones, places} from './museum-data.js';
+import {journeyMap,mapHasPlace} from './journey-map.js';
 
 const levels = ['Khám phá','Chinh phục','Thử thách'];
 const games = ['Ai hiểu biết về Bác Hồ?', 'Giải mã ô chữ lịch sử', 'Ghép mốc với sự kiện', 'Tìm địa danh trên bản đồ', 'Đoán câu chuyện qua ảnh'];
@@ -109,18 +110,8 @@ export function mountGames(data) {
         ${order.map(i=>`<option value="${i}">${esc(milestones[i].title)}</option>`).join('')}</select></label>
         <button type="submit" class="button button-primary">Ghép mốc</button></form>`;
     } else {
-      const local = ![3,4].includes(item[1]);
-      const [west,south,east,north] = local ? [98,6,116,25] : [-18,-8,145,73];
-      const indices = local ? [0,1,2,5,6] : [2,3,4];
-      const markers = indices.map((i,index) => {
-        const [lon,lat] = places[i].coords;
-        const x = (lon-west)/(east-west)*100 + (local && i===0 ? -8 : local && i===1 ? 8 : local && i===5 ? 6 : 0);
-        const y = (north-lat)/(north-south)*100;
-        return `<button class="map-marker" type="button" data-answer="${i}" style="--x:${x}%;--y:${y}%" aria-label="Điểm ${index+1}">${index+1}</button>`;
-      });
-      markup = `<h3 tabindex="-1">${esc(item[0])}</h3><div class="map-surface game-map">
-        <img src="/assets/map-${local?'viet-nam':'eurasia'}.svg" alt="Bản đồ ${local?'Việt Nam':'Âu – Á'} có các điểm đánh số" width="800" height="440">
-        ${markers.join('')}</div>`;
+      const region = mapHasPlace('local',item[1]) ? 'local' : 'world';
+      markup = `<h3 tabindex="-1">${esc(item[0])}</h3>${journeyMap(region,{quiz:true})}`;
     }
     panel.innerHTML = title + markup + '<p class="game-feedback" id="game-feedback" role="status"></p>';
   }

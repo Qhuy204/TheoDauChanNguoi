@@ -296,7 +296,7 @@ function outsideDialog(event) {
 async function init() {
   try {
     try {
-      const result = await publicJSON('/api/cms/site-content');
+      const result = await publicJSON('/api/cms/site-content',{waitForFresh:true});
       if (!result.content?.site || !result.content.stages?.length) throw new Error('Missing content');
       data = result.content;
     } catch {

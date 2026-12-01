@@ -19,11 +19,11 @@
     },
     "ducThanh": {
       "name": "Bảo tàng Lịch sử Quốc gia · Khu di tích Dục Thanh lưu giữ nhiều kỷ vật quý về Bác",
-      "url": "https://baotanglichsu.vn/vi/Articles/3091/73130/khu-di-tich-duc-thanh-luu-giu-nhieu-ky-vat-quy-ve-bac.html"
+      "url": "https://baotanglichsu.vn/VI/Articles/3091/73130/khu-di-tich-duc-thanh-luu-giu-nhieu-ky-vat-quy-ve-bac.html"
     },
     "loseby": {
-      "name": "Ban Quản lý Lăng Chủ tịch Hồ Chí Minh · Bức tranh thêu và tình bạn thủy chung",
-      "url": "https://btllang.bqp.vn/tin-tuc/tin-tong-hop/1656-b-c-tranh-theu-va-tinh-b-n-th-y-chung.html"
+      "name": "Cổng thông tin Hồ Chí Minh · Những người nước ngoài kính yêu Bác",
+      "url": "https://hochiminh.vn/ho-chi-minh-va-the-gioi/ban-be-quoc-te-voi-ho-chi-minh/nhung-nguoi-nuoc-ngoai-kinh-yeu-bac-3137"
     },
     "hongKong": {
       "name": "Vụ án Nguyễn Ái Quốc ở Hồng Kông 1931–1933 · Bảo tàng Hồ Chí Minh / NXB Chính trị Quốc gia",
@@ -39,15 +39,15 @@
     },
     "literacyCollection": {
       "name": "Bảo tàng Lịch sử Quốc gia · Trưng bày Bình dân học vụ",
-      "url": "https://baotanglichsu.vn/vi/Articles/3096/76024/binh-dan-hoc-vu-thap-sang-tuong-lai.html"
+      "url": "https://baotanglichsu.vn/VI/Articles/3096/76024/binh-dan-hoc-vu-thap-sang-tuong-lai.html"
     },
     "treePlanting": {
-      "name": "Ban Quản lý Lăng Chủ tịch Hồ Chí Minh · Bác Hồ với Tết trồng cây",
-      "url": "https://btllang.bqp.vn/tin-tuc/tin-tong-hop/14492-bac-ho-voi-tet-trong-cay.html"
+      "name": "Cổng thông tin Hồ Chí Minh · Bác Hồ với Tết trồng cây",
+      "url": "https://hochiminh.vn/tin-tuc/bac-ho-voi-tet-trong-cay-nam-ky-hoi-60-nam-ve-truoc-1508"
     },
     "treeArticles": {
-      "name": "Các bài viết của Chủ tịch Hồ Chí Minh về Tết trồng cây",
-      "url": "https://btllang.mod.gov.vn/tin-tuc/tin-tong-hop/964-m-t-s-bai-vi-t-bai-noi-va-hinh-nh-c-a-ch-t-ch-h-chi-minh-v-t-t-tr-ng-cay.html"
+      "name": "Hồ Chí Minh · Bài viết “Tết trồng cây” (1969)",
+      "url": "https://hochiminh.vn/tac-pham-cua-ho-chi-minh/tet-trong-cay-7749"
     }
   },
   "stages": [
