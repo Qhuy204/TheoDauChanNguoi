@@ -100,7 +100,11 @@
             <div class="atlas-legend">
               <p id="map-help">Kéo bản đồ để di chuyển. Dùng +/− hoặc hai ngón tay để thu phóng.</p>
               <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a>
-              <p id="map-route-key" hidden>Nét đứt phác họa hải trình từ Sài Gòn đến Marseille qua các cảng được ghi nhận.</p>
+              <div id="map-route-key" hidden>
+                <div id="map-route-modes"></div>
+                <p>Các ghim đánh số theo thứ tự trong tư liệu. Nét đứt phác họa hướng đi giữa các điểm.</p>
+                <div id="map-route-sources" aria-label="Tư liệu về chặng này"></div>
+              </div>
             </div>
           </div>
           <div id="place-detail" aria-live="polite" tabindex="-1"></div>

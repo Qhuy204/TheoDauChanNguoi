@@ -59,9 +59,9 @@ export const mapStops={
 };
 
 export const mapViews={
-  vietnam:{label:'Việt Nam',stops:['hoang-tru','lang-sen','duc-thanh','nha-rong','pac-bo','tan-trao','ba-dinh']},
-  voyage:{label:'Hải trình 1911',stops:['nha-rong','singapore','colombo','djibouti','port-said','marseille']},
-  overseas:{label:'1913–1941',stops:['london','paris','tours','matxcova','quang-chau','huong-cang','pac-bo']},
+  vietnam:{stops:['hoang-tru','lang-sen','duc-thanh','nha-rong','pac-bo','tan-trao','ba-dinh']},
+  voyage:{stops:['nha-rong','singapore','colombo','djibouti','port-said','marseille']},
+  overseas:{stops:['london','paris','tours','matxcova','quang-chau','huong-cang','pac-bo']},
 };
 
 // Pairs are latitude and longitude. Intermediate coordinates sketch the sea

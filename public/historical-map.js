@@ -1,19 +1,44 @@
-import {mapStops,mapViews,voyagePath} from './historical-map-data.js';
+import {mapViews,voyagePath} from './historical-map-data.js';
+import {historicalRoutes,historicalStops} from './historical-map-routes.js';
+
+const views = {
+  ...mapViews,
+  voyage:{
+    ...mapViews.voyage,
+    paths:[{mode:'sea',points:voyagePath}],
+    sources:[['Học viện Chính trị khu vực III',historicalStops['nha-rong'].source]],
+  },
+  ...historicalRoutes,
+};
+const firstLaterRoute = Object.keys(historicalRoutes)[0];
 
 export function mountHistoricalMap(root, index, showStory) {
   root.innerHTML = `<div class="atlas-toolbar">
     <div class="map-switch" role="group" aria-label="Chặng hành trình">
-      ${Object.entries(mapViews).map(([id,view])=>`<button type="button" data-view="${id}" aria-pressed="false">${view.label}</button>`).join('')}
+      <button type="button" data-view="vietnam" aria-pressed="false">Việt Nam</button>
+      <button type="button" data-view="voyage" aria-pressed="false">Hải trình 1911</button>
+      <button type="button" data-view="later" aria-pressed="false">Sau 1911</button>
     </div>
     <button type="button" class="atlas-reset" data-reset-view aria-label="Xem toàn chặng" title="Xem toàn chặng" hidden><span aria-hidden="true">↺</span></button>
   </div>
+  <label class="atlas-route-picker" hidden>Chọn chặng
+    <select data-historical-route>
+      ${Object.entries(historicalRoutes).map(([id,route])=>`<option value="${id}">${route.label}</option>`).join('')}
+      <option value="overseas">Các mốc ở nước ngoài</option>
+    </select>
+  </label>
   <div class="interactive-map" aria-label="Bản đồ hành trình của Bác Hồ" aria-describedby="map-help"></div>
   <p class="atlas-map-status" role="status" hidden></p>`;
 
   const surface = root.querySelector('.interactive-map');
   const status = root.querySelector('.atlas-map-status');
   const reset = root.querySelector('[data-reset-view]');
+  const routePicker = root.querySelector('.atlas-route-picker');
+  const routeSelect = root.querySelector('[data-historical-route]');
   const routeKey = document.getElementById('map-route-key');
+  const routeModes = document.getElementById('map-route-modes');
+  const routeSources = document.getElementById('map-route-sources');
+  let laterRoute = firstLaterRoute;
   let activeView = 'vietnam';
   let activeStop;
   let engine;
@@ -23,28 +48,47 @@ export function mountHistoricalMap(root, index, showStory) {
     for (const button of index.querySelectorAll('[data-stop]')) {
       button.setAttribute('aria-pressed',String(button.dataset.stop===id));
     }
-    showStory(mapStops[id]);
+    showStory(historicalStops[id]);
     engine?.highlight(id);
   }
 
   function selectView(id) {
     activeView = id;
-    const view = mapViews[id];
+    const view = views[id];
+    const later = id !== 'vietnam' && id !== 'voyage';
+    const tab = later ? 'later' : id;
     for (const button of root.querySelectorAll('[data-view]')) {
-      button.setAttribute('aria-pressed',String(button.dataset.view===id));
+      button.setAttribute('aria-pressed',String(button.dataset.view===tab));
     }
+    if (later) routeSelect.value = laterRoute = id;
+    routePicker.hidden = !later;
     index.innerHTML = view.stops.map((stopId,i)=>
-      `<button type="button" data-stop="${stopId}" aria-pressed="false"><span aria-hidden="true">${i+1}</span>${mapStops[stopId].name}</button>`).join('');
-    routeKey.hidden = id !== 'voyage';
+      `<button type="button" data-stop="${stopId}" aria-pressed="false"><span aria-hidden="true">${i+1}</span>${historicalStops[stopId].name}</button>`).join('');
+    routeKey.hidden = !view.paths;
+    routeModes.replaceChildren(...Array.from(new Set(view.paths?.map(path=>path.mode))).map(mode=>{
+      const label = document.createElement('span');
+      label.className = 'atlas-key-' + mode;
+      label.textContent = mode === 'sea' ? 'Đường biển' : 'Chặng trên đất liền';
+      return label;
+    }));
+    routeSources.replaceChildren(...(view.sources || []).map(([name,url])=>{
+      const link = document.createElement('a');
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = name;
+      return link;
+    }));
     selectStop(view.stops[0]);
     engine?.showView(id,activeStop);
   }
 
   root.addEventListener('click',event=>{
     const view = event.target.closest('[data-view]');
-    if (view) selectView(view.dataset.view);
+    if (view) selectView(view.dataset.view === 'later' ? laterRoute : view.dataset.view);
     if (event.target.closest('[data-reset-view]')) engine?.resetView();
   });
+  routeSelect.addEventListener('change',()=>selectView(routeSelect.value));
   index.addEventListener('click',event=>{
     const button = event.target.closest('[data-stop]');
     if (!button) return;
@@ -84,7 +128,7 @@ export function mountHistoricalMap(root, index, showStory) {
 
 function createMap(L,surface,selectStop) {
   const map = L.map(surface,{
-    zoomControl:false,attributionControl:false,scrollWheelZoom:false,preferCanvas:true,minZoom:1,maxZoom:12,zoomSnap:.25,
+    zoomControl:false,attributionControl:false,scrollWheelZoom:false,preferCanvas:true,minZoom:1,maxZoom:15,zoomSnap:.25,
     maxBounds:[[-63,-179],[81,179]],maxBoundsViscosity:.85,
   });
   L.control.zoom({position:'topright',zoomInTitle:'Phóng to',zoomOutTitle:'Thu nhỏ'}).addTo(map);
@@ -105,17 +149,18 @@ function createMap(L,surface,selectStop) {
       });
     },
   });
-  const route = L.polyline(voyagePath,{className:'atlas-sea-route',color:'#9e3b27',weight:3.5,opacity:.9,dashArray:'7 6',interactive:false});
+  const route = L.layerGroup().addTo(map);
   let visibleMarkers = new Map();
   let selected;
   let bounds;
+  let maxZoom;
 
   function paintMarker(id,marker) {
     const icon = marker.getElement();
     if (!icon) return;
     icon.classList.toggle('is-active',id===selected);
     icon.setAttribute('aria-pressed',String(id===selected));
-    icon.setAttribute('aria-label',mapStops[id].name);
+    icon.setAttribute('aria-label',historicalStops[id].name);
   }
 
   function highlight(id) {
@@ -124,23 +169,29 @@ function createMap(L,surface,selectStop) {
   }
 
   function resetView() {
+    map.stop();
     map.closePopup();
-    map.fitBounds(bounds,{padding:[30,32],maxZoom:7,animate:false});
+    map.fitBounds(bounds,{padding:[30,32],maxZoom,animate:false});
   }
 
   function showView(viewId,stopId) {
-    const view = mapViews[viewId];
+    const view = views[viewId];
     selected = stopId;
     visibleMarkers = new Map();
     clusters.clearLayers();
-    map.removeLayer(route);
-    const positions = viewId === 'voyage' ? voyagePath : view.stops.map(id=>mapStops[id].position);
+    route.clearLayers();
+    const positions = view.stops.map(id=>historicalStops[id].position);
+    for (const {mode,points} of view.paths || []) {
+      L.polyline(points,{color:mode==='sea'?'#9e3b27':'#2b6358',weight:3.5,opacity:.9,dashArray:'7 6',interactive:false}).addTo(route);
+      positions.push(...points);
+    }
     bounds = L.latLngBounds(positions);
+    maxZoom = view.maxZoom ?? 7;
+    map.setMaxZoom(Math.max(maxZoom,12));
     resetView();
     if (!map.hasLayer(clusters)) clusters.addTo(map);
-    if (viewId === 'voyage') route.addTo(map);
     for (const [i,id] of view.stops.entries()) {
-      const stop = mapStops[id];
+      const stop = historicalStops[id];
       const icon = L.divIcon({
         className:'atlas-stop',iconSize:[44,44],iconAnchor:[22,34],
         popupAnchor:[0,-28],tooltipAnchor:[0,-26],html:`<span aria-hidden="true">${i+1}</span>`,
